@@ -1,0 +1,44 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16 # includes PostgreSQL + pgvector
+    container_name: postgres_pgvector
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: ragdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  pgadmin:
+    image: dpage/pgadmin4:latest # Official pgAdmin 4 image
+    container_name: pgadmin_container
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: password
+    ports:
+      - "5433:80" # Map host port to container port (you can change this)
+    depends_on:
+      - postgres # Ensure postgres starts before pgadmin
+    networks:
+      - pg_network
+
+  llm:
+    image: ollama/ollama:latest
+    container_name: llm_ollama
+    restart: always
+    ports:
+      - "11434:11434"
+    volumes:
+      - ./ollama_models:/root/.ollama/models
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+
+networks:
+  pg_network: # Defines the pg_network
+    driver: bridge # Default driver, suitable for most cases
+
+volumes:
+  pg_data:
